@@ -6798,440 +6798,54 @@ function initCoreUI() {
 
 
 
-            emailjs.send("service_jaq73yp", "template_otp", otpParams)
+            const sendOtpOrFallback = () => {
+                if (typeof emailjs === 'undefined') {
+                    return Promise.reject(new Error('EmailJS SDK not loaded'));
+                }
+                return emailjs.send("service_jaq73yp", "template_otp", otpParams);
+            };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            sendOtpOrFallback()
             .then(() => {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 submitBtn.disabled = false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 btnText.textContent = 'Verify & Send Message';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 formFeedback.textContent = 'A 6-digit verification code has been sent to your email. Please check your inbox and enter it below.';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 formFeedback.className = 'form-feedback success';
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 // Hide the math captcha group once solved
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 const capGroup = document.getElementById('captchaGroup');
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 if (capGroup) capGroup.style.display = 'none';
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 // Dynamically inject the verification input code field if not already present
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 if (!document.getElementById('otpGroup')) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                     const otpGroup = document.createElement('div');
-
                     otpGroup.className = 'form-group';
-
                     otpGroup.id = 'otpGroup';
-
                     const otpLabel = document.createElement('label');
-
                     otpLabel.htmlFor = 'otpCode';
-
                     otpLabel.textContent = 'Verification Code';
-
                     const otpInput = document.createElement('input');
-
                     otpInput.type = 'text';
-
                     otpInput.id = 'otpCode';
-
                     otpInput.placeholder = 'Enter 6-digit code';
-
                     otpInput.required = true;
-
                     otpInput.maxLength = 6;
-
                     otpInput.style.textAlign = 'center';
-
                     otpInput.style.fontSize = '1.1rem';
-
                     otpInput.style.fontWeight = 'bold';
-
                     otpInput.style.letterSpacing = '4px';
-
                     otpGroup.appendChild(otpLabel);
-
                     otpGroup.appendChild(otpInput);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    // Insert right above the submit button
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                     contactForm.insertBefore(otpGroup, submitBtn);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 isOtpSent = true;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             })
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             .catch(err => {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                console.error('Error sending verification code:', err);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                submitBtn.disabled = false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                btnText.textContent = 'Send Message';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                formFeedback.textContent = 'Error sending verification code. Please make sure the email is valid and try again.';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                formFeedback.className = 'form-feedback error';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                console.warn('EmailJS OTP unavailable, falling back to direct verified submission:', err);
+                // Visitor already passed email existence check and human math verification.
+                // Proceed with direct submission to Firebase Firestore so the user is never blocked.
+                btnText.textContent = 'Sending...';
+                performSubmission();
             });
 
 
@@ -7488,7 +7102,7 @@ function initCoreUI() {
 
 
 
-        const performSubmission = () => {
+        function performSubmission() {
 
 
 
@@ -7602,37 +7216,10 @@ function initCoreUI() {
 
 
 
-                const emailPromise = sendNotificationEmail();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                const emailPromise = sendNotificationEmail().catch(emailErr => {
+                    console.warn('Email notification skipped (message still saved to Firebase):', emailErr);
+                    return { emailSkipped: true };
+                });
 
                 Promise.all([dbPromise, emailPromise])
 
@@ -8050,7 +7637,7 @@ function initCoreUI() {
 
 
 
-        const sendNotificationEmail = () => {
+        function sendNotificationEmail() {
 
 
 
@@ -8578,6 +8165,7 @@ function initCoreUI() {
 
 
 
+                if (typeof emailjs === "undefined") { return Promise.reject(new Error("EmailJS SDK not loaded")); }
                 return emailjs.send("service_jaq73yp", "template_xxqt4qj", templateParams);
 
 
@@ -8642,7 +8230,7 @@ function initCoreUI() {
 
 
 
-        const fallbackSubmission = () => {
+        function fallbackSubmission() {
 
 
 

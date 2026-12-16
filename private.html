@@ -1268,6 +1268,122 @@
 
         }
 
+
+        /* Dashboard Navigation Tabs */
+        .vault-tabs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .vault-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 22px;
+            border-radius: 14px;
+            border: 1px solid var(--border-glass);
+            background: rgba(17, 24, 39, 0.65);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(12px);
+        }
+
+        .vault-tab-btn:hover {
+            color: var(--text-main);
+            border-color: rgba(6, 182, 212, 0.4);
+            background: rgba(6, 182, 212, 0.08);
+        }
+
+        .vault-tab-btn.active {
+            color: #0b0f19;
+            background: linear-gradient(135deg, var(--primary), #38bdf8);
+            border-color: transparent;
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.3);
+        }
+
+        .vault-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 7px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--primary);
+        }
+
+        .vault-tab-btn.active .vault-badge {
+            background: rgba(11, 15, 25, 0.2);
+            color: #0b0f19;
+        }
+
+        .messages-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .messages-search-box {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+            max-width: 420px;
+        }
+
+        .messages-search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .messages-search-box input {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border-glass);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .messages-search-box input:focus {
+            border-color: var(--primary);
+        }
+
+        .msg-preview-cell {
+            max-width: 340px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-muted);
+        }
+
+        .msg-detail-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.6;
+            color: var(--text-main);
+            max-height: 260px;
+            overflow-y: auto;
+        }
     </style>
 
     <link rel="icon" type="image/svg+xml" href="static/assets/favicon.svg">
@@ -1374,6 +1490,18 @@
 
 
 
+                <!-- Dashboard Navigation Tabs -->
+        <div class="vault-tabs" role="tablist" aria-label="Vault Sections">
+            <button type="button" class="vault-tab-btn active" data-vault-tab="vault-docs-tab" onclick="switchVaultTab('vault-docs-tab')">
+                <i class="fas fa-folder-open"></i> Documents &amp; Projects
+            </button>
+            <button type="button" class="vault-tab-btn" data-vault-tab="vault-messages-tab" onclick="switchVaultTab('vault-messages-tab')">
+                <i class="fas fa-envelope-open-text"></i> Contact Messages
+                <span id="messages-count-badge" class="vault-badge">0</span>
+            </button>
+        </div>
+
+        <div id="vault-docs-tab" class="vault-tab-pane">
         <div class="dashboard-grid">
 
             <!-- Left Panel: Uploader & Project Manager -->
@@ -1664,9 +1792,107 @@
 
         </div>
 
+    
+        </div> <!-- end #vault-docs-tab -->
+
+        <!-- Contact Messages Tab -->
+        <div id="vault-messages-tab" class="vault-tab-pane" style="display: none;">
+            <div class="glass-card">
+                <div class="messages-toolbar">
+                    <div>
+                        <h3 class="section-title" style="margin-bottom: 4px;">
+                            <i class="fas fa-inbox"></i> User Contact Messages
+                        </h3>
+                        <span id="messages-status-text" style="font-size: 0.82rem; color: var(--text-muted);">
+                            Synced with Firebase Firestore (contact_submissions)
+                        </span>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                        <div class="messages-search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="messages-search" placeholder="Search name, email, or message..." oninput="filterContactMessages()">
+                        </div>
+                        <button type="button" onclick="loadContactMessages()" class="btn-token" style="padding: 8px 14px; font-size: 0.82rem;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button type="button" onclick="exportMessagesCsv()" class="btn-token" style="padding: 8px 14px; font-size: 0.82rem;">
+                            <i class="fas fa-file-csv"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="analytics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                    <div class="analytics-kpi" style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.06);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Total Messages</div>
+                        <div id="kpi-total-messages" style="font-size: 1.35rem; font-weight: 700; color: var(--primary); margin-top: 4px;">0</div>
+                    </div>
+                    <div class="analytics-kpi" style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.06);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Unique Senders</div>
+                        <div id="kpi-unique-senders" style="font-size: 1.35rem; font-weight: 700; color: var(--green); margin-top: 4px;">0</div>
+                    </div>
+                    <div class="analytics-kpi" style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.06);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Latest Received</div>
+                        <div id="kpi-latest-message" style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin-top: 8px;">—</div>
+                    </div>
+                </div>
+
+                <div class="documents-table-container">
+                    <table id="messages-table">
+                        <thead>
+                            <tr>
+                                <th>Sender Name</th>
+                                <th>Email Address</th>
+                                <th>Message</th>
+                                <th>Received At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="messages-list">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted);">
+                                    <i class="fas fa-circle-notch fa-spin"></i> Loading contact messages...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 
-
+    <!-- MESSAGE DETAIL MODAL -->
+    <div id="message-detail-modal" class="modal-overlay" style="display: none;">
+        <div class="glass-card modal-content" style="max-width: 580px; width: 92%;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="margin: 0;"><i class="fas fa-envelope-open" style="color: var(--primary);"></i> Contact Message Details</h3>
+                <button type="button" onclick="closeMessageModal()" style="background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="display: grid; gap: 10px; font-size: 0.92rem;">
+                <div><span style="color: var(--text-muted);">From:</span> <strong id="modal-msg-name">—</strong></div>
+                <div>
+                    <span style="color: var(--text-muted);">Email:</span>
+                    <a id="modal-msg-email-link" href="#" style="color: var(--primary); text-decoration: none; font-weight: 600;">—</a>
+                    <button type="button" id="modal-copy-email-btn" class="btn-token" style="padding: 3px 8px; font-size: 0.72rem; margin-left: 8px;">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+                <div><span style="color: var(--text-muted);">Received:</span> <span id="modal-msg-time">—</span></div>
+                <div><span style="color: var(--text-muted);">Record ID:</span> <code id="modal-msg-id" style="font-size: 0.78rem; color: var(--text-muted);">—</code></div>
+                <div>
+                    <span style="color: var(--text-muted);">Message:</span>
+                    <div id="modal-msg-body" class="msg-detail-box"></div>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+                <a id="modal-reply-btn" href="#" class="btn-submit" style="text-decoration: none; width: auto; padding: 10px 18px; margin-top: 0;">
+                    <i class="fas fa-reply"></i> Reply via Email
+                </a>
+                <button type="button" onclick="closeMessageModal()" class="btn-token" style="padding: 10px 16px;">Close</button>
+            </div>
+        </div>
+    </div>
 
     <!-- 3. GITHUB CLOUD SYNC CONFIG MODAL -->
 
@@ -1812,7 +2038,11 @@
 
     <!-- JS Controllers -->
 
-    <script>
+        <!-- Firebase SDK (Compat Version) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
+
+<script>
 
         const REPO_OWNER = 'KGupta171025';
 
@@ -2212,6 +2442,7 @@
             loadCatalog();
 
             loadProjects();
+            loadContactMessages();
 
         }
 
@@ -3906,7 +4137,240 @@
 
     </script>
 
-<script src="static/js/thinking-orbs.js"></script>
+<script src="static/js/thinking-orbs.js">
+        // ==========================================================
+        // CONTACT MESSAGES (Firebase Firestore: contact_submissions)
+        // ==========================================================
+        const vaultFirebaseConfig = {
+            apiKey: atob("QUl6YVN5RG84Q2hZTVhPSEp6Y21YZm0yN29vTlhPZ2dyWlJhRG1F"),
+            authDomain: "krishna-gupta--portfolio.firebaseapp.com",
+            projectId: "krishna-gupta--portfolio",
+            storageBucket: "krishna-gupta--portfolio.firebasestorage.app",
+            messagingSenderId: "963185062473",
+            appId: "1:963185062473:web:bc89e5774b9fdc9a5ec598",
+            measurementId: "G-Z372F9BDJW"
+        };
+
+        let contactDb = null;
+        if (typeof firebase !== 'undefined') {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(vaultFirebaseConfig);
+            }
+            contactDb = firebase.firestore();
+        }
+
+        let cachedContactMessages = [];
+
+        function switchVaultTab(tabId) {
+            document.querySelectorAll('.vault-tab-pane').forEach(pane => {
+                pane.style.display = (pane.id === tabId) ? 'block' : 'none';
+            });
+            document.querySelectorAll('.vault-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-vault-tab') === tabId);
+            });
+            if (tabId === 'vault-messages-tab' && cachedContactMessages.length === 0) {
+                loadContactMessages();
+            }
+        }
+
+        function formatContactTimestamp(ts, docId) {
+            if (ts && typeof ts.toDate === 'function') {
+                return ts.toDate().toLocaleString();
+            }
+            if (ts && ts.seconds) {
+                return new Date(ts.seconds * 1000).toLocaleString();
+            }
+            if (docId && docId.startsWith('submission_')) {
+                const m = docId.match(/submission_(\d{4}-\d{2}-\d{2})_(\d{2})-(\d{2})-(\d{2})/);
+                if (m) return `${m[1]} ${m[2]}:${m[3]}:${m[4]}`;
+            }
+            return 'Recorded';
+        }
+
+        function getTimestampMillis(ts) {
+            if (ts && typeof ts.toMillis === 'function') return ts.toMillis();
+            if (ts && ts.seconds) return ts.seconds * 1000;
+            return 0;
+        }
+
+        async function loadContactMessages() {
+            const tbody = document.getElementById('messages-list');
+            const statusText = document.getElementById('messages-status-text');
+            if (!contactDb) {
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--red);">Firebase SDK not available.</td></tr>';
+                }
+                return;
+            }
+
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);"><i class="fas fa-circle-notch fa-spin"></i> Loading contact messages...</td></tr>';
+            }
+
+            try {
+                const snapshot = await contactDb.collection('contact_submissions').get();
+                const items = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data() || {};
+                    items.push({
+                        id: doc.id,
+                        name: data.name || 'Anonymous',
+                        email: data.email || '—',
+                        message: data.message || '',
+                        timestamp: data.timestamp || null,
+                        sortMs: getTimestampMillis(data.timestamp),
+                        formattedTime: formatContactTimestamp(data.timestamp, doc.id)
+                    });
+                });
+
+                // Sort newest first (fallback to doc ID reverse if timestamp missing)
+                items.sort((a, b) => {
+                    if (b.sortMs !== a.sortMs) return b.sortMs - a.sortMs;
+                    return b.id.localeCompare(a.id);
+                });
+
+                cachedContactMessages = items;
+                updateMessagesKpis(items);
+                filterContactMessages();
+                if (statusText) {
+                    statusText.textContent = `Synced with Firebase Firestore (${items.length} message${items.length === 1 ? '' : 's'})`;
+                }
+            } catch (err) {
+                console.error('Error loading contact_submissions:', err);
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--red);">Unable to read Firebase messages: ${escapeHtml(err.message || String(err))}</td></tr>`;
+                }
+            }
+        }
+
+        function updateMessagesKpis(items) {
+            const badge = document.getElementById('messages-count-badge');
+            const totalEl = document.getElementById('kpi-total-messages');
+            const uniqueEl = document.getElementById('kpi-unique-senders');
+            const latestEl = document.getElementById('kpi-latest-message');
+
+            if (badge) badge.textContent = String(items.length);
+            if (totalEl) totalEl.textContent = String(items.length);
+
+            const uniqueEmails = new Set(items.map(m => (m.email || '').toLowerCase()).filter(Boolean));
+            if (uniqueEl) uniqueEl.textContent = String(uniqueEmails.size);
+            if (latestEl) latestEl.textContent = items.length > 0 ? items[0].formattedTime : '—';
+        }
+
+        function filterContactMessages() {
+            const q = (document.getElementById('messages-search')?.value || '').trim().toLowerCase();
+            const filtered = !q
+                ? cachedContactMessages
+                : cachedContactMessages.filter(m =>
+                    m.name.toLowerCase().includes(q) ||
+                    m.email.toLowerCase().includes(q) ||
+                    m.message.toLowerCase().includes(q)
+                );
+            renderContactMessages(filtered);
+        }
+
+        function renderContactMessages(messages) {
+            const tbody = document.getElementById('messages-list');
+            if (!tbody) return;
+
+            if (!messages || messages.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 28px;">No contact messages found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = messages.map(m => {
+                const safeId = escapeHtml(m.id);
+                const safeName = escapeHtml(m.name);
+                const safeEmail = escapeHtml(m.email);
+                const safeMsg = escapeHtml(m.message);
+                const safeTime = escapeHtml(m.formattedTime);
+                const mailHref = `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re: Your message on kgupta.is-a.dev')}`;
+
+                return `
+                    <tr>
+                        <td><strong>${safeName}</strong></td>
+                        <td>
+                            <a href="mailto:${safeEmail}" style="color: var(--primary); text-decoration: none;">${safeEmail}</a>
+                        </td>
+                        <td class="msg-preview-cell" title="${safeMsg}">${safeMsg}</td>
+                        <td style="white-space: nowrap;">${safeTime}</td>
+                        <td style="white-space: nowrap;">
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn-exchange" onclick="openMessageModal('${safeId}')" title="View full message">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <a class="btn-exchange" href="${mailHref}" title="Reply via email" style="text-decoration: none; display: inline-flex; align-items: center;">
+                                    <i class="fas fa-reply"></i>
+                                </a>
+                                <button type="button" class="btn-delete" onclick="deleteContactMessage('${safeId}')" title="Delete message">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openMessageModal(id) {
+            const msg = cachedContactMessages.find(m => m.id === id);
+            if (!msg) return;
+            document.getElementById('modal-msg-name').textContent = msg.name;
+            const emailLink = document.getElementById('modal-msg-email-link');
+            emailLink.textContent = msg.email;
+            emailLink.href = `mailto:${msg.email}`;
+            document.getElementById('modal-msg-time').textContent = msg.formattedTime;
+            document.getElementById('modal-msg-id').textContent = msg.id;
+            document.getElementById('modal-msg-body').textContent = msg.message;
+            document.getElementById('modal-reply-btn').href = `mailto:${encodeURIComponent(msg.email)}?subject=${encodeURIComponent('Re: Your message on kgupta.is-a.dev')}`;
+            document.getElementById('modal-copy-email-btn').onclick = () => {
+                navigator.clipboard?.writeText(msg.email);
+                showToast('Email copied to clipboard!', 'success');
+            };
+            document.getElementById('message-detail-modal').style.display = 'flex';
+        }
+
+        function closeMessageModal() {
+            const modal = document.getElementById('message-detail-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function deleteContactMessage(id) {
+            if (!contactDb) return;
+            if (!confirm('Delete this contact message from Firebase?')) return;
+            try {
+                await contactDb.collection('contact_submissions').doc(id).delete();
+                cachedContactMessages = cachedContactMessages.filter(m => m.id !== id);
+                updateMessagesKpis(cachedContactMessages);
+                filterContactMessages();
+                showToast('Contact message deleted.', 'success');
+            } catch (err) {
+                console.error('Delete message error:', err);
+                showToast('Failed to delete message: ' + (err.message || err), 'error');
+            }
+        }
+
+        function exportMessagesCsv() {
+            if (!cachedContactMessages.length) {
+                showToast('No messages to export.', 'info');
+                return;
+            }
+            const escCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+            const header = ['Name', 'Email', 'Message', 'Received At', 'Record ID'].join(',');
+            const rows = cachedContactMessages.map(m =>
+                [escCsv(m.name), escCsv(m.email), escCsv(m.message), escCsv(m.formattedTime), escCsv(m.id)].join(',')
+            );
+            const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `contact_messages_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+</script>
 
 </body>
 
